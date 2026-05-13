@@ -4,6 +4,9 @@ import helmet from 'helmet'
 import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import hpp from 'hpp'
+import globalErrorHandler from './common/middleware/error.middleware.js'
+import notFoundHandler from './common/middleware/notFound.middleware.js'
+
 
 
 const app = express()
@@ -34,6 +37,24 @@ app.get("/", (_req, res) => {
         message: "Hello Digitals Daddy",
     });
 });
+
+
+/*
+|--------------------------------------------------------------------------
+| 404 Handler
+|--------------------------------------------------------------------------
+*/
+app.use(notFoundHandler)
+
+
+/*
+|--------------------------------------------------------------------------
+| Global Error Handler
+|--------------------------------------------------------------------------
+*/
+app.use(globalErrorHandler)
+
+
 
 export default app;
 

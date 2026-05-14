@@ -1,11 +1,11 @@
 import express from 'express'
-import cors from 'cors'
 import helmet from 'helmet'
 import compression from 'compression'
 import cookieParser from 'cookie-parser'
 import hpp from 'hpp'
 import globalErrorHandler from './common/middleware/error.middleware.js'
 import notFoundHandler from './common/middleware/notFound.middleware.js'
+import { corsOptions, mongoSanitizeMiddleware, rateLimiter } from './config/security.js'
 
 
 
@@ -13,17 +13,25 @@ const app = express()
 
 /*
 |--------------------------------------------------------------------------
-| Global Middlewares
+| Security Middlewares
 |--------------------------------------------------------------------------
 */
+app.use(helmet());
+app.use(corsOptions);
+app.use(rateLimiter);
+app.use(hpp());
+app.use(mongoSanitizeMiddleware);
 
+
+/*
+|--------------------------------------------------------------------------
+| Body Parsers
+|--------------------------------------------------------------------------
+*/
 app.use(express.json());
-app.use(express.urlencoded({ extended: true }))
-app.use(cors())
-app.use(helmet())
-app.use(compression())
-app.use(cookieParser())
-app.use(hpp())
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(compression());
 
 
 /*

@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+/* Custom Theme Variables for v4 */
+@theme {
+  --color-navy: #0D082C;
+  --color-brand-blue: #5C51EF;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Navbar fixed hai isliye body ko thoda top padding dena hoga */
+  padding-top: 120px; 
+}
+
+@media (max-width: 1280px) {
+  body {
+    padding-top: 80px;
+  }
+}

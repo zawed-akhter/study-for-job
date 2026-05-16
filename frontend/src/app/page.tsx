@@ -571,7 +571,104 @@ export default function Home() {
 
 
 
+{/* ── LATEST NEWS FEED SECTION (image_c3659a.jpg Style - Anti-Error Version) ── */}
+<section className="py-24 bg-[#F8F9FF]">
+  <div className="max-w-[1320px] mx-auto px-4">
+    
+    {/* ── Section Title & Header ── */}
+    <div className="text-center mb-16 relative">
+      <div className="inline-block bg-[#EBEBFF] text-[#5C51EF] text-xs font-black uppercase tracking-widest px-5 py-2 rounded-full mb-5">
+        News & Blogs
+      </div>
+      <h2 className="text-4xl md:text-5xl font-black text-[#0D082C] tracking-tight mb-4">
+        Our Latest News Feed
+      </h2>
+      <p className="text-gray-400 text-sm md:text-base font-medium max-w-[520px] mx-auto leading-relaxed">
+        Dont Miss Stay Updated with the Latest Articles and Insights
+      </p>
+      
+      {/* Small decorative dot exactly under the title paragraph like image */}
+      <div className="w-1.5 h-1.5 bg-[#5C51EF] rounded-full mx-auto mt-4" />
+    </div>
 
+    {/* ── Cards Grid Layout ── */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {[
+        {
+          id: 1,
+          tag: "Evaluation",
+          title: "Top Classroom Resources for Teachers",
+          date: "04 Jun, 2024",
+          author: "Admin",
+          image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=600",
+        },
+        {
+          id: 2,
+          tag: "Education",
+          title: "Latest Research in Educational Technology",
+          date: "04 Jun, 2024",
+          author: "Admin",
+          image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=600",
+        },
+        {
+          id: 3,
+          tag: "Strategies",
+          title: "Promoting Health and Wellbeing in Schools",
+          date: "04 Jun, 2024",
+          author: "Admin",
+          image: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=600",
+        },
+        {
+          id: 4,
+          tag: "Involvement",
+          title: "Effective Evaluation Techniques for Teachers",
+          date: "04 Jun, 2024",
+          author: "Admin",
+          image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?q=80&w=600",
+        },
+      ].map((blog) => (
+        <Link
+          key={blog.id}
+          href="/blog"
+          className="block no-underline bg-white rounded-[24px] p-4 border border-gray-100/80 shadow-[0_4px_25px_rgba(0,0,0,0.02)] hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 group cursor-pointer"
+        >
+          {/* Thumbnail Container */}
+          <div className="relative overflow-hidden rounded-[18px] h-[190px] mb-5">
+            <img
+              src={blog.image}
+              alt={blog.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            {/* Badge Tag */}
+            <span className="absolute top-3 left-3 bg-[#5C51EF] text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm">
+              {blog.tag}
+            </span>
+          </div>
+
+          {/* Metadata Info */}
+          <div className="flex items-center gap-4 text-gray-400 text-[11px] font-bold mb-3 uppercase tracking-wider">
+            {/* Inline Custom Calendar SVG Icon */}
+            <div className="flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-[#5C51EF]"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span>{blog.date}</span>
+            </div>
+            {/* Inline Custom User SVG Icon */}
+            <div className="flex items-center gap-1.5">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5 text-[#5C51EF]"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>by {blog.author}</span>
+            </div>
+          </div>
+
+          {/* Title Description */}
+          <h3 className="text-[17px] font-extrabold text-[#0D082C] leading-snug group-hover:text-[#5C51EF] transition-colors duration-200 line-clamp-2 h-[48px]">
+            {blog.title}
+          </h3>
+        </Link>
+      ))}
+    </div>
+
+  </div>
+</section>
 
 
       

@@ -6,6 +6,7 @@ import hpp from 'hpp'
 import globalErrorHandler from './common/middleware/error.middleware.js'
 import notFoundHandler from './common/middleware/notFound.middleware.js'
 import { corsOptions, mongoSanitizeMiddleware, rateLimiter } from './config/security.js'
+import userRoutes from "./modules/user/user.routes.js";
 
 
 
@@ -45,6 +46,11 @@ app.get("/", (_req, res) => {
         message: "Hello Digitals Daddy",
     });
 });
+
+//--------------------------------------------------------------------------
+// User Routes
+//--------------------------------------------------------------------------
+app.use("/api/v1/users", userRoutes);
 
 
 /*

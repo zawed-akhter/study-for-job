@@ -19,10 +19,19 @@ requiredEnvVariables.forEach((key) => {
 export const env = {
   PORT: process.env.PORT || 5000,
 
-  NODE_ENV:
-    process.env.NODE_ENV || "development",
+  NODE_ENV: process.env.NODE_ENV || "development",
 
-  MONGODB_URI:
-    process.env.MONGODB_URI ||
-    "mongodb://127.0.0.1:27017/skillgrow",
+  MONGODB_URI: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/skillgrow",
+
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET as string,
+
+  JWT_ACCESS_EXPIRES: process.env.JWT_ACCESS_EXPIRES as string,
+
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET as string,
+
+  JWT_REFRESH_EXPIRES: process.env.JWT_REFRESH_EXPIRES as string,
+
+  EMAIL_USER: process.env.EMAIL_USER || "",
+
+  EMAIL_PASS: process.env.EMAIL_PASS || "",
 };

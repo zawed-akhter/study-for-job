@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 // ── EXTENSIVE 24-COURSE REALISTIC DATA STREAM ──
 const ALL_COURSES_DATA = [
@@ -21,13 +22,13 @@ const ALL_COURSES_DATA = [
   { id: 11, title: "UX/UI Design: Creating Intuitive Experiences", category: "Design", lang: "Portuguese", priceType: "Paid", level: "Intermediate", price: 187, img: "https://images.unsplash.com/photo-1586717791821-3f44a563dc4c?q=80&w=600", rating: 5.0, author: "Elizabeth" },
   { id: 18, title: "Figma Prototyping Systems & UI Components", category: "Design", lang: "English", priceType: "Paid", level: "Intermediate", price: 110, img: "https://images.unsplash.com/photo-1618788372246-79faff0c3742?q=80&w=500", rating: 4.9, author: "Elizabeth" },
 
-  // --- FINANCE CATEGORY (Fixed SS 3 Missing Content Issue) ---
+  // --- FINANCE CATEGORY ---
   { id: 5, title: "Financial Literacy: Managing Your Finances", category: "Finance", lang: "English", priceType: "Paid", level: "Intermediate", price: 146, img: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=500", rating: 5.0, author: "Josiah Bean" },
   { id: 9, title: "Corporate Finance Principles & Risk Valuation", category: "Finance", lang: "English", priceType: "Paid", level: "Expert", price: 125, img: "https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?q=80&w=500", rating: 4.8, author: "Josiah Bean" },
   { id: 14, title: "Stock Market Trading Frameworks for Beginners", category: "Finance", lang: "Hindi", priceType: "Free", level: "Beginner", price: 0, img: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?q=80&w=500", rating: 4.7, author: "Josiah Bean" },
   { id: 20, title: "Crypto Assets & Blockchain Infrastructure", category: "Finance", lang: "English", priceType: "Paid", level: "Expert", price: 185, img: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?q=80&w=500", rating: 4.8, author: "Josiah Bean" },
 
-  // --- IT & SOFTWARE CATEGORY (Fixed SS 1 Filter Match Crash) ---
+  // --- IT & SOFTWARE CATEGORY ---
   { id: 7, title: "Cloud Computing & AWS Architecture Essentials", category: "IT & Software", lang: "English", priceType: "Paid", level: "Intermediate", price: 199, img: "https://images.unsplash.com/photo-1600132806370-bf17e65e942f?q=80&w=500", rating: 4.9, author: "Mark Davenport" },
   { id: 13, title: "Ethical Hacking & Network Penetration Testing", category: "IT & Software", lang: "English", priceType: "Paid", level: "Expert", price: 249, img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=500", rating: 5.0, author: "Lucas Hale" },
   { id: 16, title: "Linux Command Line & System Administration", category: "IT & Software", lang: "English", priceType: "Free", level: "Beginner", price: 0, img: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=500", rating: 5.0, author: "Mark Davenport" },
@@ -47,7 +48,10 @@ const ALL_COURSES_DATA = [
   { id: 23, title: "Personal Branding & Speed Reading Assets", category: "Productivity", lang: "Francais", priceType: "Paid", level: "Beginner", price: 65, img: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?q=80&w=500", rating: 4.5, author: "Lucas Hale" }
 ];
 
-export default function CoursesPage() {
+function CoursesContent() {
+  const searchParams = useSearchParams();
+  const searchQueryUrl = searchParams.get("search") || "";
+
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
@@ -60,26 +64,57 @@ export default function CoursesPage() {
 
   const COURSES_PER_PAGE = 6;
 
+  // ── FIXED FUNCTION: REAL-TIME GLOBAL INTERACTIVE CART HANDLER ──
+  const handleAddToCart = (course: any) => {
+    if (typeof window !== "undefined") {
+      const existingCart = JSON.parse(localStorage.getItem("cart") || "[]");
+      
+      // Formatting key to support matching parameters on your CartPage (e.g. image vs img mapping)
+      const courseWithNormalizedImage = {
+        ...course,
+        image: course.img // Cart Page uses 'item.image'
+      };
+
+      const isAlreadyInCart = existingCart.some((item: any) => item.id === course.id);
+      
+      if (isAlreadyInCart) {
+        alert(`"${course.title}" is already in your cart!`);
+        return;
+      }
+
+      localStorage.setItem("cart", JSON.stringify([...existingCart, courseWithNormalizedImage]));
+      
+      // Emitting storage event to sync count badge down the pipeline instantly
+      window.dispatchEvent(new Event("storage"));
+      alert(`Added "${course.title}" to cart successfully! 🚀`);
+    }
+  };
+
   // ── FILTER SYSTEM SYNC ENGINE ──
   useEffect(() => {
     let result = ALL_COURSES_DATA;
 
-    // Category Radio Node Context 
+    // 0. Global Navbar Input Text Query Filter Verification
+    if (searchQueryUrl.trim() !== "") {
+      result = result.filter(c => c.title.toLowerCase().includes(searchQueryUrl.toLowerCase()));
+    }
+
+    // 1. Category Radio Node Context 
     if (selectedCategory !== "All") {
       result = result.filter(c => c.category === selectedCategory);
     }
 
-    // Languages Multiple Node Choice Checkbox 
+    // 2. Languages Multiple Node Choice Checkbox 
     if (selectedLanguages.length > 0) {
       result = result.filter(c => selectedLanguages.includes(c.lang));
     }
 
-    // Free vs Paid Node Checklist 
+    // 3. Free vs Paid Node Checklist 
     if (selectedPrices.length > 0) {
       result = result.filter(c => selectedPrices.includes(c.priceType));
     }
 
-    // Skill Levels Array Matching Matrix 
+    // 4. Skill Levels Array Matching Matrix 
     if (selectedLevels.length > 0) {
       result = result.filter(c => selectedLevels.includes(c.level));
     }
@@ -87,25 +122,21 @@ export default function CoursesPage() {
     const filteredLength = result.length;
     setTotalFilteredCount(filteredLength);
 
-    // Page Calculation dynamically generated bounds check
     const calculatedPages = Math.ceil(filteredLength / COURSES_PER_PAGE) || 1;
     setTotalPagesCount(calculatedPages);
 
-    // Bound check for currentPage if filter shortens item stream range bounds
     let activePage = currentPage;
     if (currentPage > calculatedPages) {
       activePage = 1;
       setCurrentPage(1);
     }
 
-    // Slice block framework for exact pagination content display chunk indexing
     const startIndex = (activePage - 1) * COURSES_PER_PAGE;
     setDisplayedCourses(result.slice(startIndex, startIndex + COURSES_PER_PAGE));
-  }, [selectedCategory, selectedLanguages, selectedPrices, selectedLevels, currentPage]);
+  }, [selectedCategory, selectedLanguages, selectedPrices, selectedLevels, currentPage, searchQueryUrl]);
 
-  // Sidebar dynamic click pagination reset pipeline trigger
   const handleFilterChange = (type: string, value: string, isChecked: boolean, state: string[], setState: React.Dispatch<React.SetStateAction<string[]>>) => {
-    setCurrentPage(1); // Force reset view sequence down pipeline boundary index 1
+    setCurrentPage(1);
     if (type === "radio") {
       setSelectedCategory(value);
     } else {
@@ -119,7 +150,7 @@ export default function CoursesPage() {
 
   return (
     <>
-      {/* ── HIGH-END DESIGN BREADCRUMB HEADER SLAB (image_64733c.png Integration) ── */}
+      {/* ── HIGH-END DESIGN BREADCRUMB HEADER SLAB ── */}
       <div className="relative w-full bg-gradient-to-br from-[#F5F6FF] via-[#F3F4FD] to-[#EBEBFF] py-20 pt-36 text-left border-b border-gray-100 overflow-hidden">
         <div className="absolute top-[-20%] right-[-5%] w-[400px] h-[400px] bg-gradient-to-tr from-[#5C51EF]/5 to-transparent rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-[-10%] left-[-5%] w-[250px] h-[250px] bg-gradient-to-br from-[#FFB649]/10 to-transparent rounded-full blur-2xl pointer-events-none" />
@@ -153,8 +184,7 @@ export default function CoursesPage() {
           
           {/* ── SIDEBAR SELECTION SYSTEM PANEL (3 COLS) ── */}
           <div className="lg:col-span-3 space-y-8 sticky top-28">
-            
-            {/* Module 1: Categories Radio Framework */}
+            {/* Categories */}
             <div className="bg-[#F8F9FF] border border-gray-100/80 rounded-[24px] p-6 text-left">
               <h3 className="text-[#0D082C] font-black text-lg mb-5 border-b pb-2 border-gray-200/60">Categories</h3>
               <div className="space-y-3.5">
@@ -173,7 +203,7 @@ export default function CoursesPage() {
               </div>
             </div>
 
-            {/* Module 2: Languages Framework */}
+            {/* Languages */}
             <div className="bg-[#F8F9FF] border border-gray-100/80 rounded-[24px] p-6 text-left">
               <h3 className="text-[#0D082C] font-black text-lg mb-5 border-b pb-2 border-gray-200/60">Language</h3>
               <div className="space-y-3.5">
@@ -191,7 +221,7 @@ export default function CoursesPage() {
               </div>
             </div>
 
-            {/* Module 3: Prices Framework */}
+            {/* Price */}
             <div className="bg-[#F8F9FF] border border-gray-100/80 rounded-[24px] p-6 text-left">
               <h3 className="text-[#0D082C] font-black text-lg mb-5 border-b pb-2 border-gray-200/60">Price</h3>
               <div className="space-y-3.5">
@@ -209,7 +239,7 @@ export default function CoursesPage() {
               </div>
             </div>
 
-            {/* Module 4: Skill Levels Framework */}
+            {/* Skill Level */}
             <div className="bg-[#F8F9FF] border border-gray-100/80 rounded-[24px] p-6 text-left">
               <h3 className="text-[#0D082C] font-black text-lg mb-5 border-b pb-2 border-gray-200/60">Skill level</h3>
               <div className="space-y-3.5">
@@ -226,13 +256,10 @@ export default function CoursesPage() {
                 ))}
               </div>
             </div>
-
           </div>
 
-          {/* ── MAIN STREAM OUTPUT AREA DISPLAY CARD GRID (9 COLS) ── */}
+          {/* ── MAIN STREAM CARD GRID ── */}
           <div className="lg:col-span-9 space-y-10">
-            
-            {/* Meta Control Layout Stats Row Header */}
             <div className="w-full flex items-center justify-between text-sm font-bold text-gray-400">
               <span>Total {totalFilteredCount} Courses Found</span>
               <div className="flex items-center gap-2">
@@ -243,7 +270,6 @@ export default function CoursesPage() {
               </div>
             </div>
 
-            {/* Real Data Rendering Loop Block Layer */}
             {displayedCourses.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
                 {displayedCourses.map((course) => (
@@ -284,7 +310,7 @@ export default function CoursesPage() {
               </div>
             )}
 
-            {/* ── SYNCED ACTIVE 8-PAGE SHADOWED PAGINATION INTERACTION TRACK ── */}
+            {/* ── PAGINATION SYSTEM ── */}
             {totalFilteredCount > 0 && (
               <div className="w-full flex justify-center items-center gap-2 pt-10">
                 <button 
@@ -323,5 +349,13 @@ export default function CoursesPage() {
         </div>
       </div>
     </>
+  );
+}
+
+export default function CoursesPage() {
+  return (
+    <Suspense fallback={<div className="text-center py-20 font-bold text-gray-400">Loading Content Pipeline...</div>}>
+      <CoursesContent />
+    </Suspense>
   );
 }

@@ -9,6 +9,10 @@ import {
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  
+  // ── HOVER SUB-DROPDOWN LAYER STATE MANAGEMENT FOR HOME LINK ──
+  const [isHomeDropdownOpen, setIsHomeDropdownOpen] = useState(false);
+  
   const [cartCount, setCartCount] = useState(0);
 
   // Real-time Cart Count sync
@@ -23,12 +27,23 @@ const Navbar = () => {
   }, []);
 
   const navLinks = [
-    { name: "Home", href: "/" },
     { name: "Courses", href: "/courses" },
     { name: "About Us", href: "/about" },
     { name: "Blog", href: "/blog" },
     { name: "Contact", href: "/contact" },
     { name: "Instructors", href: "/instructors" },
+  ];
+
+  // ── MULTI-LINK HOME SUB-MENU DATA (image_dc6a50.png Layout Links Array) ──
+  const homeSubmenuLinks = [
+    { label: "Main Layout", href: "/" },
+    { label: "Online Course Hub", href: "/?view=online" },
+    { label: "University Domain Portal", href: "/?view=university" },
+    { label: "Business Academy Strategy", href: "/?view=business" },
+    { label: "Yoga & Physical Wellness", href: "/?view=yoga" },
+    { label: "Kitchen Craft & Cooking", href: "/?view=kitchen" },
+    { label: "Language Academy Hub", href: "/?view=language" },
+    { label: "Kindergarten Early Skill", href: "/?view=kindergarten" }
   ];
 
   return (
@@ -64,9 +79,38 @@ const Navbar = () => {
 
         {/* Desktop Nav */}
         <nav className="hidden xl:flex items-center gap-5 font-semibold text-[#0D082C] text-[14px]">
+          
+          {/* ── HOME INTERACTIVE DROPDOWN MATRIX CONTROLLER (image_dc6a50.png Integration) ── */}
+          <div 
+            className="relative py-2"
+            onMouseEnter={() => setIsHomeDropdownOpen(true)}
+            onMouseLeave={() => setIsHomeDropdownOpen(false)}
+          >
+            <Link href="/" className="hover:text-blue-600 transition no-underline flex items-center gap-1">
+              Home <ChevronDown size={12} className={`transition-transform duration-200 ${isHomeDropdownOpen ? "rotate-180 text-blue-600" : "opacity-50"}`} />
+            </Link>
+
+            {/* Dynamic Dropdown List Layer */}
+            {isHomeDropdownOpen && (
+              <div className="absolute top-full left-0 bg-white border border-gray-100 rounded-2xl shadow-2xl py-3 w-[240px] text-left z-[99999] animate-in fade-in slide-in-from-top-2 duration-150">
+                {homeSubmenuLinks.map((subItem, idx) => (
+                  <Link 
+                    key={idx} 
+                    href={subItem.href}
+                    onClick={() => setIsHomeDropdownOpen(false)}
+                    className="block no-underline font-bold text-[13px] text-[#0D082C] px-5 py-2.5 hover:bg-[#F3F4FD] hover:text-[#5C51EF] transition-all"
+                  >
+                    {subItem.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Regular Navbar Links Maps */}
           {navLinks.map((link) => (
             <Link key={link.name} href={link.href} className="hover:text-blue-600 transition no-underline">
-              {link.name} {link.name === "Home" && <ChevronDown size={12} className="inline opacity-50" />}
+              {link.name}
             </Link>
           ))}
           <Link href="/ai-tutor" className="text-purple-600 font-bold no-underline">✨ AI Tutor</Link>
@@ -74,7 +118,7 @@ const Navbar = () => {
 
         {/* Search & Icons Area */}
         <div className="flex items-center gap-3 shrink-0">
-          {/* SEARCH BAR (Wapas Add Kar Diya) */}
+          {/* SEARCH BAR */}
           <div className="hidden lg:flex items-center bg-[#F8FAFC] border border-gray-100 rounded-full px-3.5 py-1.5 w-[220px]">
              <Menu size={16} className="text-blue-600 mr-2 cursor-pointer" />
              <input type="text" placeholder="Search..." className="bg-transparent text-[13px] w-full outline-none text-gray-500" />
@@ -89,7 +133,7 @@ const Navbar = () => {
             </span>
           </Link>
 
-          {/* User (image_75797c.png Style Dropdown) */}
+          {/* User Status Area Dropdown */}
           <div className="relative">
             <button 
               onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}

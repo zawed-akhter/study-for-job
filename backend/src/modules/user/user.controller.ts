@@ -118,6 +118,25 @@ const logout = async (req: Request, res: Response) => {
     }
 };
 
+const googleLogin = async (req: Request, res: Response) => {
+    try {
+        const { token } = req.body;
+        if (!token) return res.status(400).json({ success: false, message: "Google token is required" });
+
+        const result = await userServices.googleLoginUser(token);
+
+        res.cookie("refreshToken", result.refreshToken, {
+            httpOnly: true,
+            secure: env.NODE_ENV === "production",
+            sameSite: "strict",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        });
+
+        res.status(200).json({ success: true, message: "Google login successful", data: { accessToken: result.accessToken, user: result.user } });
+    } catch (error: any) {
+        res.status(error.statusCode || 500).json({ success: false, message: error.message || "Something went wrong", });
+    }
+};
 
 const forgotPassword = async (req: Request, res: Response) => {
     try {
@@ -217,4 +236,4 @@ const createTeacher = async (req: Request, res: Response) => {
 }
 
 
-export default { register, login, verifyOtp, refreshToken, logout, forgotPassword, verifyForgotPasswordOtp, resetPassword, createAdmin, createTeacher }
+export default { register, login, verifyOtp, refreshToken, logout, googleLogin, forgotPassword, verifyForgotPasswordOtp, resetPassword, createAdmin, createTeacher }

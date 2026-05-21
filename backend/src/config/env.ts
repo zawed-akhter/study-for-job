@@ -31,6 +31,8 @@ export const env = {
 
   JWT_REFRESH_EXPIRES: process.env.JWT_REFRESH_EXPIRES as string,
 
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
+
   EMAIL_USER: process.env.EMAIL_USER || "",
 
   EMAIL_PASS: process.env.EMAIL_PASS || "",

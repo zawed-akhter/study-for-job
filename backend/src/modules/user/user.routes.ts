@@ -14,6 +14,7 @@ router.post("/logout", userController.logout);
 router.post("/forgot-password", userController.forgotPassword);
 router.post("/verify-forgot-otp", userController.verifyForgotPasswordOtp);
 router.post("/reset-password", userController.resetPassword);
+router.post("/google-login", userController.googleLogin);
 
 router.post("/create-admin", authMiddleware, roleMiddleware(UserRole.SUPER_ADMIN), userController.createAdmin);
 

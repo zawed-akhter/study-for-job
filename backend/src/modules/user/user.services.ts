@@ -209,6 +209,53 @@ const resetPassword = async (email: string, otp: string, newPassword: string) =>
 
 }
 
+const googleLoginUser = async (token: string) => {
+    const googleClientId = env.GOOGLE_CLIENT_ID;
+    if (!googleClientId) throw new ApiError(500, "Google client id is not configured");
+
+    const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${token}`);
+    if (!response.ok) throw new ApiError(400, "Invalid Google token");
+
+    const profile = await response.json() as any;
+    if (profile.aud !== googleClientId) throw new ApiError(401, "Google token audience mismatch");
+    if (profile.email_verified !== "true" && profile.email_verified !== true) throw new ApiError(401, "Google email not verified");
+
+    const email = profile.email;
+    const name = profile.name || email.split("@")[0];
+
+    let user = await userRepository.findUserWithoutPassword(email);
+    if (!user) {
+        const randomPassword = Math.random().toString(36).slice(-10);
+        const hashedPassword = await bcrypt.hash(randomPassword, 10);
+
+        user = await userRepository.createUser({
+            name,
+            email,
+            password: hashedPassword,
+            role: UserRole.STUDENT,
+            isEmailVerified: true,
+        });
+    } else if (!user.isEmailVerified) {
+        user.isEmailVerified = true;
+        await userRepository.saveUser(user);
+    }
+
+    const accessToken = generateAccessToken({ userId: user._id.toString(), role: user.role });
+    const refreshToken = generateRefreshToken({ userId: user._id.toString(), role: user.role });
+    await userRepository.updateRefreshToken(user._id.toString(), refreshToken);
+
+    return {
+        accessToken,
+        refreshToken,
+        user: {
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+        },
+    };
+};
+
 const createAdmin = async (payload: any) => {
 
     // Check existing user
@@ -254,4 +301,4 @@ const createTeacher = async (payload: any) => {
 
 
 
-export default { registerUser, loginUser, verifyOtp, refreshAccessToken, logoutUser, forgotPassword, verifyForgotPasswordOtp, resetPassword, createAdmin, createTeacher }
+export default { registerUser, loginUser, verifyOtp, refreshAccessToken, logoutUser, forgotPassword, verifyForgotPasswordOtp, resetPassword, googleLoginUser, createAdmin, createTeacher }

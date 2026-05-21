@@ -4,13 +4,15 @@ import { UserRole } from "../../modules/user/user.types.js";
 const roleMiddleware = (...allowedRoles: UserRole[]) => (req: Request, res: Response, next: NextFunction) => {
     try {
 
+        const request = req as any;
+
         // Check User
-        if (!req.user) {
+        if (!request.user) {
             return res.status(401).json({ success: false, message: "Unauthorized access" });
         }
 
         //  Check Role
-        if (!allowedRoles.includes(req.user.role)) return res.status(403).json({ success: false, message: "Access denied" });
+        if (!allowedRoles.includes(request.user.role)) return res.status(403).json({ success: false, message: "Access denied" });
 
         next();
     } catch (error) {

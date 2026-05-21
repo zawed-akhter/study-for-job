@@ -16,12 +16,12 @@ const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
         if (!token) return res.status(401).json({ success: false, message: "Invalid token format" })
 
         // Verify token
-        const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET) as any;
+        const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET as jwt.Secret) as any;
+        const request = req as any;
 
         // Attach User to request
-        req.user = {
+        request.user = {
             userId: decoded.userId,
-
             role: decoded.role,
         };
 

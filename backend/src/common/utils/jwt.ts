@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { Secret, SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env.js";
 
 interface JwtPayload {
@@ -8,23 +8,20 @@ interface JwtPayload {
 
 // Generate Access Token
 export const generateAccessToken = (payload: JwtPayload) => {
-    return jwt.sign(
-        payload,
-        env.JWT_ACCESS_SECRET,
-        {
-            expiresIn: env.JWT_ACCESS_EXPIRES,
-        }
-    );
+    const secret: Secret = env.JWT_ACCESS_SECRET as Secret;
+    const options: SignOptions = {
+        expiresIn: env.JWT_ACCESS_EXPIRES as unknown as SignOptions["expiresIn"],
+    };
+
+    return jwt.sign(payload, secret, options);
 };
 
 // Generate Refresh Token
 export const generateRefreshToken = (payload: JwtPayload) => {
-    return jwt.sign(
-        payload,
-        env.JWT_REFRESH_SECRET,
-        {
-            expiresIn: env.JWT_REFRESH_EXPIRES
-        }
+    const secret: Secret = env.JWT_REFRESH_SECRET as Secret;
+    const options: SignOptions = {
+        expiresIn: env.JWT_REFRESH_EXPIRES as unknown as SignOptions["expiresIn"],
+    };
 
-    )
-}
+    return jwt.sign(payload, secret, options);
+};
